@@ -141,7 +141,7 @@ const PlaceOrder = (props) => {
                             </li>
                             <li>
                                 {loading && <LoadingBox></LoadingBox>}
-                                {error && <MessageBox variant="danger"></MessageBox>}
+                                {error && <MessageBox variant="danger">{error}</MessageBox>}
                             </li>
 
                             

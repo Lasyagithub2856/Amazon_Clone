@@ -25,17 +25,23 @@ const OrderDetails = (props) => {
     useEffect(() => {
         
         const addPayPalScript = async () => {
-            const { data } = await axios.get('/api/config/paypal');
-            const script = document.createElement('script');
+            try {
+                const { data } = await axios.get('/api/config/paypal');
+                const script = document.createElement('script');
 
-            console.log(data);
-            script.type = "text/javascript";
-            script.src = `https://www.paypal.com/sdk/js?client-id=${data}`;
-            script.async = true;
-            script.onload =() =>{
-                setSdkReady(true);
+                script.type = "text/javascript";
+                script.src = `https://www.paypal.com/sdk/js?client-id=${data}`;
+                script.async = true;
+                script.onload = () => {
+                    setSdkReady(true);
+                };
+                script.onerror = () => {
+                    console.error('Failed to load PayPal SDK script.');
+                };
+                document.body.appendChild(script);
+            } catch (error) {
+                console.error('Failed to fetch PayPal config:', error.message);
             }
-            document.body.appendChild(script);
         };
 
         if(!order || successPay || (order && order._id != orderID)){
@@ -163,7 +169,7 @@ const OrderDetails = (props) => {
                                             (<MessageBox variant="success">Payment done!</MessageBox>)
                                             : (
                                             <>
-                                            {errorPay && <MessageBox variant="danger"></MessageBox>}
+                                            {errorPay && <MessageBox variant="danger">{errorPay}</MessageBox>}
                                             {loadingPay && <LoadingBox></LoadingBox>}
                                             <PayPalButton amount={order.totalPrice}
                                             onSuccess={successPaymentHandler}>

@@ -1,26 +1,35 @@
 import axios from "../Axios"
-import { CART_ADD_ITEM, CART_REMOVE_ITEM, CART_SAVE_PAYMENT_METHOD, CART_SAVE_SHIPPING_ADDRESS } from "../constants/CartConstant";
+import { CART_ADD_ITEM, CART_ADD_ITEM_FAIL, CART_REMOVE_ITEM, CART_SAVE_PAYMENT_METHOD, CART_SAVE_SHIPPING_ADDRESS } from "../constants/CartConstant";
 
 export const addToCart = (productID,qty) => async(dispatch, getState) =>{
-    const {data} = await axios.get(`/api/products/${productID}`);
+    try {
+        const {data} = await axios.get(`/api/products/${productID}`);
 
-    dispatch({
-        type: CART_ADD_ITEM,
-        payload:{
-            name: data.name,
-            image: data.image,
-            price: data.price,
-            stock: data.stock,
-            product: data._id,
-            qty,
-        }
-    })
+        dispatch({
+            type: CART_ADD_ITEM,
+            payload:{
+                name: data.name,
+                image: data.image,
+                price: data.price,
+                stock: data.stock,
+                product: data._id,
+                qty,
+            }
+        })
 
-
-    localStorage.setItem(
-        'cartItems',
-        JSON.stringify(getState().cart.cartItems)
-    );
+        localStorage.setItem(
+            'cartItems',
+            JSON.stringify(getState().cart.cartItems)
+        );
+    } catch (error) {
+        dispatch({
+            type: CART_ADD_ITEM_FAIL,
+            payload:
+                error.response && error.response.data.message
+                    ? error.response.data.message
+                    : error.message,
+        });
+    }
 };
 
 

@@ -17,7 +17,8 @@ mongoose.connect(connection_url,{
     useCreateIndex: true,
     useNewUrlParser: true,
     useUnifiedTopology: true
-})
+}).then(() => console.log('MongoDB connected successfully.'))
+ .catch((err) => console.error('MongoDB connection error:', err.message))
 
 
 
@@ -35,6 +36,10 @@ app.get('/api/config/paypal', (req,res)=>{
 
 app.get('/',(req,res)=>res.status(200).send('Hello Debjit here. It is Amazon clone project.'))
 
+app.use((err, req, res, next) => {
+    console.error(err.stack);
+    res.status(500).send({ message: err.message });
+});
 
 // Listening to  server
 
