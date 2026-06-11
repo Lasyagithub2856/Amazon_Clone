@@ -2,6 +2,7 @@ import express from 'express'
 import expressAsyncHandler from 'express-async-handler'
 import Product from '../models/productsModel.js'
 import {products} from '../products.js'
+import { isAuth, isAdmin } from '../utils.js'
 
 const productRouter = express.Router();
 
@@ -10,7 +11,7 @@ productRouter.get('/', expressAsyncHandler(async (req,res) => {
     res.send(products);
 }));
 
-productRouter.get('/seed', expressAsyncHandler(async(req,res) => {
+productRouter.get('/seed', isAuth, isAdmin, expressAsyncHandler(async(req,res) => {
     const createdProducts = await Product.insertMany(products);
     res.send( {createdProducts} );
 }))
