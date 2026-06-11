@@ -5,20 +5,25 @@ import { orderCreateReducer, orderDetailsReducer, orderMineListReducer, orderPay
 import { prodcutDetailsReducer, prodcutListReducer } from './reducers/ProductReducer';
 import { userDetailsReducer, userRegisterReducer, userSigninReducer, userUpdateProfileReducer } from './reducers/UserReducer';
 
+const safeParse = (key, fallback) => {
+    try {
+        const item = localStorage.getItem(key);
+        return item ? JSON.parse(item) : fallback;
+    } catch (e) {
+        console.error(`Failed to parse localStorage key "${key}":`, e.message);
+        localStorage.removeItem(key);
+        return fallback;
+    }
+};
+
 const initialState = {
     cart:{
-        cartItems: localStorage.getItem('cartItems')
-         ? JSON.parse(localStorage.getItem('cartItems'))
-         : [],
-        shippingAddress: localStorage.getItem('shippingAddress')
-         ? JSON.parse(localStorage.getItem('shippingAddress'))
-         : {},
+        cartItems: safeParse('cartItems', []),
+        shippingAddress: safeParse('shippingAddress', {}),
         paymentMethod: 'PayPal',
     },
     userSignin:{
-        userInfo: localStorage.getItem('userInfo')
-         ? JSON.parse(localStorage.getItem('userInfo'))
-         : null,
+        userInfo: safeParse('userInfo', null),
     }
 };
 const reducer = combineReducers({

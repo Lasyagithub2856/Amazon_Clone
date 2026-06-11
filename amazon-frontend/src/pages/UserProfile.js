@@ -72,7 +72,7 @@ const UserProfile = () => {
                 (
                     <>
                     {loading && <LoadingBox></LoadingBox>}
-                    {errorUpdate && <MessageBox variant="danger"></MessageBox>}
+                    {errorUpdate && <MessageBox variant="danger">{errorUpdate}</MessageBox>}
                     {successUpdate && <MessageBox variant="success">Profile updated successfully.</MessageBox>}
                     <div className="form-ip-sec">
                         <label htmlFor="name">Name:</label>

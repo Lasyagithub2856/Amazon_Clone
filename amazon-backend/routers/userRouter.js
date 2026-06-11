@@ -8,10 +8,10 @@ import { generateToken, isAuth } from '../utils.js';
 const userRouter = express.Router();
 
 
-userRouter.get('/seed', async(req,res) => {
+userRouter.get('/seed', expressAsyncHandler(async(req,res) => {
     const createdUsers = await User.insertMany(users);
     res.send( {createdUsers} );
-})
+}))
 
 
 userRouter.post("/signin", expressAsyncHandler(async(req,res) => {
@@ -89,6 +89,8 @@ userRouter.put(
         isAdmin: updatedUser.isAdmin,
         token: generateToken(updatedUser),
       });
+    } else {
+      res.status(404).send({ message: 'User not found' });
     }
   })
 );
