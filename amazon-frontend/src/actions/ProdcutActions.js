@@ -8,6 +8,7 @@ import {
     PRODUCT_DETAILS_SUCCESS 
 
 } from "../constants/ProductConstants";
+import { getApiErrorMessage } from "../utils/apiUtils";
 
 export const listProducts = () => async (dispatch) =>{
     dispatch({
@@ -49,9 +50,7 @@ export const detailsProduct = (productID) => async (dispatch) =>{
     catch(error){
         dispatch({
             type: PRODUCT_DETAILS_FAIL,
-            payload: error.response && error.response.data.mesaage
-            ? error.response.data.message
-            : error.message,
+            payload: getApiErrorMessage(error),
         });
     }
 };

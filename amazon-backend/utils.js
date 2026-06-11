@@ -47,3 +47,21 @@ export const isAdmin = (req,res,next) => {
         res.status(401).send({message: "Invalid admin token"});
     }
 }
+
+export const findByIdOr404 = (Model, resourceName) =>
+    async (req, res, next) => {
+        const doc = await Model.findById(req.params.id);
+        if (!doc) {
+            return res.status(404).send({ message: `${resourceName} not found.` });
+        }
+        req.doc = doc;
+        next();
+    };
+
+export const serializeUser = (user) => ({
+    _id: user._id,
+    name: user.name,
+    email: user.email,
+    isAdmin: user.isAdmin,
+    token: generateToken(user),
+});

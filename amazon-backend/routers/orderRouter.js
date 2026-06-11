@@ -1,7 +1,7 @@
 import express from 'express';
 import expressAsyncHandler from 'express-async-handler'
 import Order from '../models/orderModel.js';
-import { isAuth } from '../utils.js';
+import { isAuth, findByIdOr404 } from '../utils.js';
 
 const orderRouter = express.Router();
 
@@ -37,14 +37,8 @@ orderRouter.post('/', isAuth ,expressAsyncHandler(async(req,res) => {
 );
 
 
-orderRouter.get('/:id', isAuth, expressAsyncHandler(async(req,res) => {
-    const order = await Order.findById(req.params.id);
-    if(order){
-        res.send(order);
-    }
-    else{
-        res.status(404).send({message: "Order not found."});
-    }
+orderRouter.get('/:id', isAuth, findByIdOr404(Order, 'Order'), expressAsyncHandler(async(req,res) => {
+    res.send(req.doc);
 }))
 
 

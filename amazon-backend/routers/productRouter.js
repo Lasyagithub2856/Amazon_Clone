@@ -2,6 +2,7 @@ import express from 'express'
 import expressAsyncHandler from 'express-async-handler'
 import Product from '../models/productsModel.js'
 import {products} from '../products.js'
+import { findByIdOr404 } from '../utils.js'
 
 const productRouter = express.Router();
 
@@ -16,15 +17,8 @@ productRouter.get('/seed', expressAsyncHandler(async(req,res) => {
 }))
 
 
-productRouter.get('/:id', expressAsyncHandler(async(req,res) => {
-    const product = await Product.findById(req.params.id);
-
-    if(product){
-        res.send(product);
-    }
-    else{
-        res.status(404).send({message: "Product not found."});
-    }
+productRouter.get('/:id', findByIdOr404(Product, 'Product'), expressAsyncHandler(async(req,res) => {
+    res.send(req.doc);
 }))
 
 
