@@ -3,12 +3,12 @@ import expressAsyncHandler from 'express-async-handler';
 import User from '../models/userModel.js';
 import {users} from "../users.js"
 import bcrypt from "bcryptjs"
-import { generateToken, isAuth } from '../utils.js';
+import { generateToken, isAuth, isAdmin } from '../utils.js';
 
 const userRouter = express.Router();
 
 
-userRouter.get('/seed', async(req,res) => {
+userRouter.get('/seed', isAuth, isAdmin, async(req,res) => {
     const createdUsers = await User.insertMany(users);
     res.send( {createdUsers} );
 })
@@ -36,10 +36,28 @@ userRouter.post("/signin", expressAsyncHandler(async(req,res) => {
 
 
 userRouter.post("/register", expressAsyncHandler(async (req,res) => {
+    const { name, email, password } = req.body;
+
+    if (!name || !email || !password) {
+        res.status(400).send({ message: 'Name, email, and password are required.' });
+        return;
+    }
+
+    if (password.length < 6) {
+        res.status(400).send({ message: 'Password must be at least 6 characters.' });
+        return;
+    }
+
+    const existingUser = await User.findOne({ email });
+    if (existingUser) {
+        res.status(409).send({ message: 'Email already registered.' });
+        return;
+    }
+
     const user  = new User({
-        name: req.body.name,
-        email: req.body.email,
-        password: bcrypt.hashSync(req.body.password, 8)
+        name: name,
+        email: email,
+        password: bcrypt.hashSync(password, 8)
     });
 
 
@@ -54,11 +72,16 @@ userRouter.post("/register", expressAsyncHandler(async (req,res) => {
 }));
 
 
-userRouter.get('/:id', expressAsyncHandler(async(req,res) => {
+userRouter.get('/:id', isAuth, expressAsyncHandler(async(req,res) => {
     const user = await User.findById(req.params.id);
 
     if(user){
-        res.send(user);
+        res.send({
+            _id: user._id,
+            name: user.name,
+            email: user.email,
+            isAdmin: user.isAdmin,
+        });
     }
     else{
         res.status(404).send({
