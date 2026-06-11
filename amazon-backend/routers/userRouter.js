@@ -3,7 +3,7 @@ import expressAsyncHandler from 'express-async-handler';
 import User from '../models/userModel.js';
 import {users} from "../users.js"
 import bcrypt from "bcryptjs"
-import { generateToken, isAuth } from '../utils.js';
+import { generateToken, isAuth, findByIdOr404, serializeUser } from '../utils.js';
 
 const userRouter = express.Router();
 
@@ -19,13 +19,7 @@ userRouter.post("/signin", expressAsyncHandler(async(req,res) => {
 
     if(user){
         if(bcrypt.compareSync(req.body.password, user.password)){
-            res.send({
-                _id: user._id,
-                name: user.name,
-                email: user.email,
-                isAdmin: user.isAdmin,
-                token: generateToken(user),
-            });
+            res.send(serializeUser(user));
             return;
         }
     }
@@ -44,13 +38,7 @@ userRouter.post("/register", expressAsyncHandler(async (req,res) => {
 
 
     const createdUser = await user.save();
-    res.send({
-        _id: createdUser._id,
-        name: createdUser.name,
-        email: createdUser.email,
-        isAdmin: createdUser.isAdmin,
-        token: generateToken(createdUser),
-    })
+    res.send(serializeUser(createdUser));
 }));
 
 
@@ -82,13 +70,7 @@ userRouter.put(
         user.password = bcrypt.hashSync(req.body.password, 8);
       }
       const updatedUser = await user.save();
-      res.send({
-        _id: updatedUser._id,
-        name: updatedUser.name,
-        email: updatedUser.email,
-        isAdmin: updatedUser.isAdmin,
-        token: generateToken(updatedUser),
-      });
+      res.send(serializeUser(updatedUser));
     }
   })
 );

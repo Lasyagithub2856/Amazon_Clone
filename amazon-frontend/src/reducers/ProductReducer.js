@@ -7,46 +7,18 @@ import {
     PRODUCT_DETAILS_SUCCESS 
 
 } from "../constants/ProductConstants";
+import { createAsyncReducer } from "../utils/reduxUtils";
 
-export const prodcutListReducer = (state = {loading: true, products: []} ,action) => {
-    switch(action.type){
+export const prodcutListReducer = createAsyncReducer(
+    PRODUCT_LIST_REQUEST,
+    PRODUCT_LIST_SUCCESS,
+    PRODUCT_LIST_FAIL,
+    { dataKey: "products", initialState: { loading: true, products: [] } }
+);
 
-        case PRODUCT_LIST_REQUEST:
-            return {loading: true};
-
-        case PRODUCT_LIST_SUCCESS:
-            return {loading: false, products: action.payload};
-
-        case PRODUCT_LIST_FAIL:
-            return {loading: false, error: action.payload};
-        
-        default:
-            return state;
-
-        
-    }
-}
-
-
-
-export const prodcutDetailsReducer = (state = {loading: true, product: {}} ,action) => {
-    switch(action.type){
-
-        case PRODUCT_DETAILS_REQUEST:
-            return {loading: true};
-
-        case PRODUCT_DETAILS_SUCCESS:
-            console.log(action.payload.count)
-            return {
-                loading: false,
-                product: action.payload
-            };
-        case PRODUCT_DETAILS_FAIL:
-            return {loading: false, error: action.payload};
-        
-        default:
-            return state;
-
-        
-    }
-}
+export const prodcutDetailsReducer = createAsyncReducer(
+    PRODUCT_DETAILS_REQUEST,
+    PRODUCT_DETAILS_SUCCESS,
+    PRODUCT_DETAILS_FAIL,
+    { dataKey: "product", initialState: { loading: true, product: {} } }
+);

@@ -4,21 +4,16 @@ import { cartReducer } from './reducers/CartReducer';
 import { orderCreateReducer, orderDetailsReducer, orderMineListReducer, orderPayReducer } from './reducers/OrderReducer';
 import { prodcutDetailsReducer, prodcutListReducer } from './reducers/ProductReducer';
 import { userDetailsReducer, userRegisterReducer, userSigninReducer, userUpdateProfileReducer } from './reducers/UserReducer';
+import { loadFromStorage } from './utils/reduxUtils';
 
 const initialState = {
     cart:{
-        cartItems: localStorage.getItem('cartItems')
-         ? JSON.parse(localStorage.getItem('cartItems'))
-         : [],
-        shippingAddress: localStorage.getItem('shippingAddress')
-         ? JSON.parse(localStorage.getItem('shippingAddress'))
-         : {},
+        cartItems: loadFromStorage('cartItems', []),
+        shippingAddress: loadFromStorage('shippingAddress', {}),
         paymentMethod: 'PayPal',
     },
     userSignin:{
-        userInfo: localStorage.getItem('userInfo')
-         ? JSON.parse(localStorage.getItem('userInfo'))
-         : null,
+        userInfo: loadFromStorage('userInfo', null),
     }
 };
 const reducer = combineReducers({
